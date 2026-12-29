@@ -1,27 +1,129 @@
-# Your Local Shop — SWE30003 Assignment 3
+# Your Local Shop
 
-Online convenience store system built with Flask and SQLite, implementing MVC architecture with four design patterns: Singleton, Observer, Strategy, and Factory Method.
+Your Local Shop is a full-stack online convenience store. Customers can register, browse the catalogue, manage a cart, check out, and view order history. Staff can manage products, update order status, and review stock and sales figures.
 
----
+This repository contains the Assignment 3 implementation for **SWE30003 Software Architectures and Design** at Swinburne University of Technology, built by Group 3.
 
-## Group 3 — Members
+## Overview
 
-| Name | Student ID |
+The system digitises a local convenience store so customers can shop online and staff can run catalogue, inventory, and order operations from one web app. The implementation is a local Flask application with server-rendered pages, JSON endpoints, and a SQLite database.
+
+**Roles**
+
+- **Customer:** register, log in, browse and filter products, add items to a cart, check out, and view past orders, invoices, and tracking numbers.
+- **Staff:** open the staff dashboard, add/update/delete products, change stock levels, update order status, and view revenue, order count, and average order value.
+
+## Features
+
+### Customer
+
+- Account registration and login
+- Catalogue browsing with category filters: Snacks, Drinks, Personal Care, Electronics
+- Product detail page with live stock count and quantity selection
+- Session-based shopping cart with quantity updates and stock limits
+- Checkout with delivery address and mocked credit card or online banking payment
+- Order history showing items, totals, invoice details, shipment status, and tracking number
+
+### Staff
+
+- Role-protected dashboard
+- Product catalogue management, including price, description, and stock
+- Order list with status updates
+- Sales analytics: total revenue, orders received, and average order value
+- Console alert when stock falls below 5 units after a checkout
+
+## Architecture
+
+The application follows a Model-View-Controller layout with a separate domain layer and repository layer.
+
+```
+Browser (Jinja2 templates + JavaScript)
+        |
+        v
+Flask controller (app.py)
+        |
+        +--> Domain classes (identity, catalogue, shopping, payment, fulfilment)
+        |
+        +--> Repositories (users, products, orders, inventory)
+        |
+        v
+     SQLite (shop.db)
+```
+
+| Layer | Responsibility |
 |---|---|
-| Akshaay Dev Singh | 105245903 |
-| Adnaan Ayaz Shaikh | 105017102 |
-| Song Jun Cheng | 105315725 |
-| Shin Thant Thi Ri | 104842811 |
+| View | HTML templates and client-side form handling |
+| Controller | Flask routes, sessions, validation, and role checks |
+| Domain | Business objects such as Product, Cart, Order, Payment, Invoice, and Inventory |
+| Repository | SQL access and mapping between rows and domain objects |
+| Database | Persistent users, catalogue, inventory, orders, and payments |
 
----
+The cart is stored in the Flask session between requests. Domain cart objects are rebuilt from that session data when a page needs totals or stock checks.
 
-## Requirements
+## Design Patterns
+
+| Pattern | Location | Purpose |
+|---|---|---|
+| Singleton | `domain/catalogue.py` — `Inventory` | Keep one shared inventory instance in memory |
+| Observer | `Inventory` and `LowStockNotifier` in `app.py` | Notify the server console when stock drops below 5 |
+| Strategy | `domain/payment.py` — credit card and online banking gateways | Swap payment processing without changing checkout flow |
+| Factory Method | `domain/shopping.py` — `Order.createInvoice()`, `Order.createShipment()` | Create fulfilment records from the order |
+
+## Data Model
+
+`database_setup.py` creates these SQLite tables:
+
+| Table | Purpose |
+|---|---|
+| `users` | Customer and staff accounts, including role |
+| `categories` | Product categories |
+| `products` | Catalogue items keyed by SKU |
+| `inventory` | Stock level for each SKU |
+| `orders` | Order header, status, address, invoice, and shipment fields |
+| `order_items` | Line items with quantity and price snapshot |
+| `payments` | Payment record for a completed order |
+
+Seed data includes 4 categories, 6 products, and demo customer and staff accounts.
+
+## Tech Stack
+
+- Python 3.10+
+- Flask
+- SQLite
+- Jinja2 templates
+- HTML, CSS, and JavaScript
+- Bootstrap 5
+
+## Project Structure
+
+```
+shop_project/
+├── app.py                  # Flask controller and routes
+├── database_setup.py       # Schema creation and seed data
+├── requirements.txt        # Python dependencies
+├── run_app.cmd             # Windows launch helper
+├── domain/
+│   ├── identity.py         # Account, User, Customer, StaffMember
+│   ├── catalogue.py        # Product, StoreCatalogue, Inventory
+│   ├── shopping.py         # ShoppingCart, Order, LineItem
+│   ├── payment.py          # Payment methods and gateways
+│   └── fulfilment.py       # Invoice, Shipment, SalesReport
+├── repositories/
+│   ├── base_repo.py        # Database connection and repository base
+│   ├── user_repo.py        # User persistence
+│   ├── product_repo.py     # Product persistence
+│   ├── inventory_repo.py   # Inventory persistence
+│   └── order_repo.py       # Order persistence
+├── templates/              # Jinja2 pages
+└── static/style.css        # Shared styling
+```
+
+## Setup and Run
+
+**Requirements**
 
 - Python 3.10 or higher
 - pip
-
-
-## Setup and Run
 
 **1. Create and activate a virtual environment**
 
@@ -39,7 +141,7 @@ pip install -r shop_project/requirements.txt
 
 **3. Initialise the database**
 
-Run this once before the first launch. If `shop.db` already exists, skip this step.
+Run this once before the first launch. If `shop_project/shop.db` already exists, skip this step.
 
 ```bash
 cd shop_project
@@ -52,54 +154,40 @@ python3 database_setup.py
 python3 app.py
 ```
 
-Then open `http://127.0.0.1:5000` in your browser.
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in a browser.
 
-> **Windows shortcut:** double-click `shop_project/run_app.cmd` — it initialises the database automatically if needed and starts the server.
-
+On Windows, `shop_project/run_app.cmd` can initialise the database if needed and start the server.
 
 ## Test Credentials
 
-| Role     | Login ID | Password |
-|----------|----------|----------|
-| Customer | `test`   | `test`   |
-| Customer | `user1`  | `pass1`  |
-| Customer | `user2`  | `pass2`  |
-| Staff    | `admin`  | `admin`  |
+| Role | Login ID | Password |
+|---|---|---|
+| Customer | `test` | `test` |
+| Customer | `user1` | `pass1` |
+| Customer | `user2` | `pass2` |
+| Staff | `admin` | `admin` |
 
+## Demo Flow
 
-## Project Structure
+1. Register a customer, or log in with a test account.
+2. Filter the catalogue, open a product, and add a quantity that does not exceed stock.
+3. Update the cart, check out with a delivery address, and complete mocked payment.
+4. Open order history to confirm the invoice and tracking number.
+5. Log in as staff to manage products, update order status, and review sales figures.
 
-```
-shop_project/
-├── app.py                  # Flask controller — all routes
-├── database_setup.py       # Schema creation and seed data
-├── requirements.txt        # Python dependencies
-├── domain/
-│   ├── identity.py         # Account, User, Customer, StaffMember
-│   ├── catalogue.py        # Product, StoreCatalogue, Inventory (Singleton + Observer)
-│   ├── shopping.py         # ShoppingCart, Order, LineItem (Factory Method)
-│   ├── payment.py          # PaymentMethod, PaymentGateway (Strategy)
-│   └── fulfilment.py       # Invoice, Shipment, SalesReport
-├── repositories/
-│   ├── base_repo.py        # DatabaseConnection, Repository (abstract)
-│   ├── user_repo.py        # UserRepository
-│   ├── product_repo.py     # ProductRepository
-│   └── order_repo.py       # OrderRepository
-└── templates/              # Jinja2 HTML templates
-```
+## Limitations
 
-## Design Patterns
+- The app runs locally. This repository does not include a public live deployment.
+- Payment is mocked. No real charges are made.
+- Passwords are stored as plaintext for this assignment demonstration.
+- The low-stock alert is written to the server console.
+- Email verification, real logistics APIs, and production authentication are outside the implemented scope.
 
-| Pattern        | Location                          | Purpose                                      |
-|----------------|-----------------------------------|----------------------------------------------|
-| Singleton      | `catalogue.py` — `Inventory`      | Single shared inventory instance             |
-| Observer       | `catalogue.py` — `LowStockNotifier` in `app.py` | Console alert when stock drops below 5 |
-| Strategy       | `payment.py` — `CreditCardGateway`, `OnlineBankingGateway` | Swappable payment processing |
-| Factory Method | `shopping.py` — `Order.createInvoice()`, `Order.createShipment()` | Deferred fulfilment object creation |
+## Team
 
+Group 3, SWE30003:
 
-## Notes
-
-- Passwords are stored as plaintext in the database for this assignment demonstration.
-- Payment processing is mocked — no real charges are made.
-- The low-stock alert fires to the server console when stock falls below 5 units after a checkout.
+- Akshaay Dev Singh
+- Adnaan Ayaz Shaikh
+- Song Jun Cheng
+- Shin Thant Thi Ri
