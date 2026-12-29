@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.env
+.env.*
+
+# Local runtime database (created by database_setup.py)
+shop_project/shop.db
+
+# OS
+.DS_Store
+
+# Assignment dumps and personal notes (not needed to run the app)
+GROUP3_ASSIGNMENT*
+Your Local Shop.md

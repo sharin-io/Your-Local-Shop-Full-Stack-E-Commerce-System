@@ -1,0 +1,83 @@
+<div class="form-card" style="max-width: 850px;">
+    <h3 class="text-center mb-4">Your Purchase History</h3>
+    
+    <div id="orders-list">
+        <p class="text-center text-muted">Retrieving order history...</p>
+    </div>
+</div>
+
+<script>
+    function loadOrders() {
+        fetch('/api/orders')
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                var listDiv = document.getElementById('orders-list');
+                
+                if (!data.success || data.orders.length === 0) {
+                    listDiv.innerHTML = `
+                        <div class="text-center py-5">
+                            <h5 class="text-muted">No orders found.</h5>
+                            <p class="text-muted small">You haven't placed any orders yet. Visit the catalogue to make a purchase!</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                var html = '';
+                data.orders.forEach(function(order) {
+                    var itemsHtml = '';
+                    order.items.forEach(function(item) {
+                        itemsHtml += `
+                            <div class="d-flex justify-content-between text-muted small py-1">
+                                <span>${item.product_name} (x${item.quantity})</span>
+                                <span>$${item.subtotal.toFixed(2)}</span>
+                            </div>
+                        `;
+                    });
+                    
+                    var statusBadgeClass = 'bg-secondary';
+                    if (order.status === 'CONFIRMED') statusBadgeClass = 'bg-success';
+                    if (order.status === 'SHIPPED') statusBadgeClass = 'bg-primary';
+                    if (order.status === 'CANCELLED') statusBadgeClass = 'bg-danger';
+
+                    var invoiceDetails = order.invoice_id 
+                        ? `<small class="text-muted d-block mt-1">Invoice: <strong>${order.invoice_id}</strong> (Issued: ${order.invoice_issued})</small>`
+                        : '';
+                        
+                    var shipmentDetails = order.tracking_number 
+                        ? `<small class="text-muted d-block">Shipment Status: <strong>${order.shipment_status}</strong> (Tracking: <strong>${order.tracking_number}</strong>)</small>`
+                        : '';
+
+                    html += `
+                        <div class="card mb-4 border-light shadow-sm">
+                            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="fw-bold">Order ID: ${order.id.substring(0, 8)}...</span>
+                                    <span class="badge ${statusBadgeClass} ms-2">${order.status}</span>
+                                </div>
+                                <span class="fw-bold text-primary">$${order.total.toFixed(2)}</span>
+                            </div>
+                            <div class="card-body">
+                                <h6 class="mb-2 text-dark font-weight-bold">Purchased Items:</h6>
+                                ${itemsHtml}
+                                
+                                <div class="mt-3 pt-2 border-top">
+                                    <small class="text-muted d-block">Delivery Address: ${order.delivery_address}</small>
+                                    ${invoiceDetails}
+                                    ${shipmentDetails}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                listDiv.innerHTML = html;
+            })
+            .catch(function(err) {
+                console.error("Order history load error:", err);
+                document.getElementById('orders-list').innerHTML = "<p class='text-danger text-center'>Failed to load order history.</p>";
+            });
+    }
+
+    loadOrders();
+</script>

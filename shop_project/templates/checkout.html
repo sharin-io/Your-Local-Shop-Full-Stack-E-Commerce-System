@@ -1,0 +1,193 @@
+<div class="form-card" style="max-width: 900px;">
+    <h3 class="text-center mb-4">Checkout & Secure Payment</h3>
+    
+    <div class="row">
+        <!-- Billing & Shipping Details Form -->
+        <div class="col-md-7">
+            <form id="checkout-form">
+                <h5 class="mb-3 border-bottom pb-2">1. Delivery Address</h5>
+                <div class="mb-3">
+                    <label for="checkout-street" class="form-label">Street Address</label>
+                    <input type="text" class="form-control" id="checkout-street" required>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="checkout-city" class="form-label">City / Suburb</label>
+                        <input type="text" class="form-control" id="checkout-city" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="checkout-state" class="form-label">State</label>
+                        <input type="text" class="form-control" id="checkout-state" required placeholder="e.g. VIC">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="checkout-postcode" class="form-label">Postcode</label>
+                        <input type="text" class="form-control" id="checkout-postcode" required>
+                    </div>
+                </div>
+                
+                <h5 class="mb-3 border-bottom pb-2 mt-4">2. Payment Method</h5>
+                <div class="mb-3">
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="paymentType" id="pay-cc" value="CreditCard" checked onclick="togglePaymentFields()">
+                        <label class="form-check-label" for="pay-cc">Credit Card</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="paymentType" id="pay-ob" value="OnlineBanking" onclick="togglePaymentFields()">
+                        <label class="form-check-label" for="pay-ob">Online Banking</label>
+                    </div>
+                </div>
+                
+                <!-- Credit Card Fields -->
+                <div id="cc-fields">
+                    <div class="mb-3">
+                        <label for="cc-provider" class="form-label">Card Type / Provider</label>
+                        <input type="text" class="form-control" id="cc-provider" placeholder="e.g. Visa, Mastercard">
+                    </div>
+                    <div class="mb-3">
+                        <label for="cc-number" class="form-label">Card Number</label>
+                        <input type="text" class="form-control" id="cc-number" placeholder="At least 13 digits">
+                    </div>
+                    <div class="mb-3">
+                        <label for="cc-expiry" class="form-label">Expiry Date</label>
+                        <input type="text" class="form-control" id="cc-expiry" placeholder="MM/YY">
+                    </div>
+                </div>
+                
+                <!-- Online Banking Fields -->
+                <div id="ob-fields" style="display: none;">
+                    <div class="mb-3">
+                        <label for="ob-provider" class="form-label">Provider Name</label>
+                        <input type="text" class="form-control" id="ob-provider" placeholder="e.g. ANZ, CBA">
+                    </div>
+                    <div class="mb-3">
+                        <label for="ob-bank" class="form-label">Bank Name</label>
+                        <input type="text" class="form-control" id="ob-bank" placeholder="e.g. ANZ Bank">
+                    </div>
+                    <div class="mb-3">
+                        <label for="ob-account" class="form-label">Account Number</label>
+                        <input type="text" class="form-control" id="ob-account">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-success w-100 mt-4 py-2">Pay & Place Order</button>
+            </form>
+        </div>
+        
+        <!-- Order Summary Column -->
+        <div class="col-md-5 mt-4 mt-md-0">
+            <div class="card p-3 bg-light">
+                <h5 class="mb-3 border-bottom pb-2">Order Summary</h5>
+                <div id="summary-items">
+                    <p class="text-muted">Retrieving cart items...</p>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                    <strong>Total:</strong>
+                    <span id="summary-total" class="h4 text-primary mb-0">$0.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var checkout_form = document.getElementById('checkout-form');
+    var cartItemsCache = [];
+    var cartTotalCache = 0.0;
+
+    function togglePaymentFields() {
+        var isCC = document.getElementById('pay-cc').checked;
+        document.getElementById('cc-fields').style.display = isCC ? 'block' : 'none';
+        document.getElementById('ob-fields').style.display = isCC ? 'none' : 'block';
+    }
+
+    function loadSummary() {
+        fetch('/api/cart')
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                var summaryDiv = document.getElementById('summary-items');
+                var totalSpan = document.getElementById('summary-total');
+                
+                if (!data.success || data.items.length === 0) {
+                    summaryDiv.innerHTML = "<p class='text-muted'>Your cart is empty.</p>";
+                    totalSpan.innerText = "$0.00";
+                    return;
+                }
+                
+                cartItemsCache = data.items;
+                cartTotalCache = data.total;
+                
+                var html = '<ul class="list-group list-group-flush bg-transparent">';
+                data.items.forEach(function(item) {
+                    html += `
+                        <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0">
+                            <div>
+                                <span class="fw-bold">${item.name}</span><br>
+                                <small class="text-muted">${item.quantity} x $${item.price.toFixed(2)}</small>
+                            </div>
+                            <span class="text-muted">$${item.subtotal.toFixed(2)}</span>
+                        </li>
+                    `;
+                });
+                html += '</ul>';
+                
+                summaryDiv.innerHTML = html;
+                totalSpan.innerText = "$" + data.total.toFixed(2);
+            })
+            .catch(function(err) {
+                console.error("Summary load error:", err);
+            });
+    }
+
+    checkout_form.onsubmit = function(event) {
+        event.preventDefault();
+        
+        var paymentType = document.querySelector('input[name="paymentType"]:checked').value;
+        var addressPayload = {
+            street: document.getElementById('checkout-street').value,
+            city: document.getElementById('checkout-city').value,
+            state: document.getElementById('checkout-state').value,
+            postcode: document.getElementById('checkout-postcode').value
+        };
+        
+        var paymentPayload = {
+            type: paymentType
+        };
+        
+        if (paymentType === 'CreditCard') {
+            paymentPayload.provider = document.getElementById('cc-provider').value;
+            paymentPayload.card_number = document.getElementById('cc-number').value;
+            paymentPayload.expiry = document.getElementById('cc-expiry').value;
+        } else {
+            paymentPayload.provider = document.getElementById('ob-provider').value;
+            paymentPayload.bank_name = document.getElementById('ob-bank').value;
+            paymentPayload.account_number = document.getElementById('ob-account').value;
+        }
+
+        var payload = {
+            address: addressPayload,
+            payment_method: paymentPayload,
+            cart_items: cartItemsCache // Fallback if session cart is not used
+        };
+
+        fetch('/api/checkout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            if (data.success) {
+                alert("Order placed successfully!\nInvoice: " + data.invoice_id + "\nTracking: " + data.tracking_number);
+                navigateTo('/view/orders');
+            } else {
+                alert("Checkout failed: " + data.message);
+            }
+        })
+        .catch(function(err) {
+            console.error("Checkout request error:", err);
+            alert("A system/network error occurred during checkout.");
+        });
+    };
+
+    loadSummary();
+</script>

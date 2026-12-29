@@ -1,0 +1,70 @@
+<div class="form-card">
+    <h3 class="text-center mb-4">Customer Registration</h3>
+    
+    <form id="register-form">
+        <div class="mb-3">
+            <label for="reg-name" class="form-label">Full Name</label>
+            <input type="text" class="form-control" id="reg-name" required>
+        </div>
+        <div class="mb-3">
+            <label for="reg-email" class="form-label">Email Address</label>
+            <input type="email" class="form-control" id="reg-email" required>
+        </div>
+        <div class="mb-3">
+            <label for="reg-phone" class="form-label">Phone Number</label>
+            <input type="text" class="form-control" id="reg-phone" required>
+        </div>
+        <div class="mb-3">
+            <label for="reg-username" class="form-label">Choose a Username</label>
+            <input type="text" class="form-control" id="reg-username" required>
+        </div>
+        <div class="mb-4">
+            <label for="reg-password" class="form-label">Choose a Password</label>
+            <input type="password" class="form-control" id="reg-password" required>
+        </div>
+        <button type="submit" class="btn btn-success w-100">Sign Up</button>
+    </form>
+    
+    <div class="text-center mt-3">
+        <a href="#" onclick="navigateTo('/view/login'); return false;">Already have an account? Login here.</a>
+    </div>
+</div>
+
+<script>
+    var register_form_element = document.getElementById('register-form');
+    
+    register_form_element.onsubmit = function(event) {
+        event.preventDefault();
+        
+        var payload = {
+            name: document.getElementById('reg-name').value,
+            email: document.getElementById('reg-email').value,
+            phone: document.getElementById('reg-phone').value,
+            username: document.getElementById('reg-username').value,
+            password: document.getElementById('reg-password').value
+        };
+        
+        fetch('/api/register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(function(response_object) {
+            return response_object.json();
+        })
+        .then(function(status_dict) {
+            if (status_dict.success) {
+                alert("Account created successfully! You can now log in.");
+                navigateTo('/view/login');
+            } else {
+                alert("Registration failed: " + status_dict.message);
+            }
+        })
+        .catch(function(error_data) {
+            console.error("Registration request error:", error_data);
+            alert("A network error occurred.");
+        });
+    };
+</script>

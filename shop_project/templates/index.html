@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#" onclick="{% if session.get('role') == 'StaffMember' %}navigateTo('/view/staff');{% else %}navigateTo('/view/catalogue');{% endif %} return false;">Your Local Shop - E-Commerce</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-toggle="target" aria-controls="navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    {% if session.get('user_id') %}
+                        {% if session.get('role') == 'StaffMember' %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="navigateTo('/view/staff'); return false;">Staff Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="logoutUser(); return false;">Logout</a>
+                            </li>
+                        {% else %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="navigateTo('/view/catalogue'); return false;">Catalogue</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="navigateTo('/view/cart'); return false;">Cart</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="navigateTo('/view/checkout'); return false;">Checkout</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="navigateTo('/view/orders'); return false;">My Orders</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="logoutUser(); return false;">Logout</a>
+                            </li>
+                        {% endif %}
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="navigateTo('/view/login'); return false;">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="navigateTo('/view/register'); return false;">Register</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div id="view-portal" class="container mt-4">
+    </div>
+
+    <script>
+        function navigateTo(route_path) {
+            fetch(route_path)
+                .then(function(response_object) {
+                    return response_object.text();
+                })
+                .then(function(html_fragment) {
+                    var portal = document.getElementById('view-portal');
+                    portal.innerHTML = html_fragment;
+                    
+                    var scripts = portal.querySelectorAll('script');
+                    scripts.forEach(function(oldScript) {
+                        var newScript = document.createElement('script');
+                        newScript.text = oldScript.text;
+                        for (var i = 0; i < oldScript.attributes.length; i++) {
+                            var attr = oldScript.attributes[i];
+                            newScript.setAttribute(attr.name, attr.value);
+                        }
+                        document.body.appendChild(newScript);
+                        newScript.parentNode.removeChild(newScript);
+                    });
+                })
+                .catch(function(error_data) {
+                    console.error("Error loading fragment:", error_data);
+                });
+        }
+
+        function logoutUser() {
+            fetch('/api/logout', { method: 'POST' })
+                .then(function(response) {
+                    return response.json();
+                })
+                .then(function(data) {
+                    if (data.success) {
+                        alert("Logged out successfully");
+                        window.location.reload();
+                    }
+                });
+        }
+
+        window.onload = function() {
+            var user_is_logged_in = "{{ session.get('user_id') }}";
+            var user_role = "{{ session.get('role') }}";
+            
+            if (user_is_logged_in === "None") {
+                navigateTo('/view/login');
+            } else {
+                if (user_is_logged_in === "") {
+                    navigateTo('/view/login');
+                } else {
+                    if (user_role === "StaffMember") {
+                        navigateTo('/view/staff');
+                    } else {
+                        navigateTo('/view/catalogue');
+                    }
+                }
+            }
+        };
+    </script>
+</body>
+</html>

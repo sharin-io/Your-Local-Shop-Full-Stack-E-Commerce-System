@@ -1,0 +1,33 @@
+<div class="row mb-4">
+    <div class="col">
+        <h2>Store Catalogue</h2>
+        <p>Browse our collection of high-quality items.</p>
+        
+        <div class="btn-group" role="group" aria-label="Category Filters">
+            <button type="button" class="btn btn-outline-primary" onclick="navigateTo('/view/catalogue')">All</button>
+            <button type="button" class="btn btn-outline-primary" onclick="navigateTo('/view/catalogue?category=Snacks')">Snacks</button>
+            <button type="button" class="btn btn-outline-primary" onclick="navigateTo('/view/catalogue?category=Drinks')">Drinks</button>
+            <button type="button" class="btn btn-outline-primary" onclick="navigateTo('/view/catalogue?category=Personal Care')">Personal Care</button>
+            <button type="button" class="btn btn-outline-primary" onclick="navigateTo('/view/catalogue?category=Electronics')">Electronics</button>
+            <button type="button" class="btn btn-outline-primary" onclick="navigateTo('/view/catalogue?category=Personal Care')">Personal Care</button>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for product_data in products %}
+    <div class="col-md-4">
+        <div class="card product-card h-100">
+            <div class="card-body text-center">
+                <h5 class="card-title">{{ product_data.name }}</h5>
+                <h6 class="text-muted mb-3">{{ product_data.category.name }}</h6>
+                <p class="card-text">{{ product_data.desc }}</p>
+                <h4 class="mt-auto">${{ product_data.price }}</h4>
+            </div>
+            <div class="card-footer bg-transparent border-top-0 text-center pb-3">
+                <button class="btn btn-primary w-100" onclick="navigateTo('/view/product/{{ product_data.sku }}')">View Details</button>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>

@@ -1,0 +1,58 @@
+<div class="form-card">
+    <h3 class="text-center mb-4">Account Login</h3>
+    
+    <form id="login-form">
+        <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input type="text" class="form-control" id="username" required>
+        </div>
+        <div class="mb-4">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" class="form-control" id="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Login</button>
+    </form>
+    
+    <div class="text-center mt-3">
+        <a href="#" onclick="navigateTo('/view/register'); return false;">Need an account? Register here.</a>
+    </div>
+</div>
+
+<script>
+    var login_form_element = document.getElementById('login-form');
+    
+    login_form_element.onsubmit = function(event) {
+        event.preventDefault();
+        
+        var user_val = document.getElementById('username').value;
+        var pass_val = document.getElementById('password').value;
+        
+        var payload = {
+            username: user_val,
+            password: pass_val
+        };
+        
+        fetch('/api/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(function(response_object) {
+            return response_object.json();
+        })
+        .then(function(status_dict) {
+            if (status_dict.success) {
+                alert("Login successful!");
+                window.location.reload();
+            } else {
+                alert("Login failed: " + status_dict.message);
+            }
+        })
+        .catch(function(error_data) {
+            console.error("Login request error:", error_data);
+            alert("A network error occurred.");
+        });
+    };
+</script>

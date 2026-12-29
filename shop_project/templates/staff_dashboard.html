@@ -1,0 +1,317 @@
+<div class="row mb-4">
+    <div class="col">
+        <h2>Staff Dashboard</h2>
+        <div class="btn-group" role="group">
+            <button class="btn btn-outline-primary" onclick="showSection('products-section')">Products In Store</button>
+            <button class="btn btn-outline-primary" onclick="showSection('orders-section')">Orders Received</button>
+            <button class="btn btn-outline-primary" onclick="showSection('analytics-section')">Sales Analytics</button>
+        </div>
+    </div>
+</div>
+
+<div id="products-section">
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">Add New Product</div>
+        <div class="card-body">
+            <form id="add-product-form">
+                <div class="row mb-3">
+                    <div class="col">
+                        <input type="text" class="form-control" id="new-sku" placeholder="SKU" required>
+                    </div>
+                    <div class="col">
+                        <input type="text" class="form-control" id="new-name" placeholder="Name" required>
+                    </div>
+                    <div class="col">
+                        <input type="number" step="0.01" class="form-control" id="new-price" placeholder="Price" required>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col">
+                        <input type="text" class="form-control" id="new-desc" placeholder="Description" required>
+                    </div>
+                    <div class="col">
+                        <select class="form-select" id="new-category" required>
+                            <option value="" disabled selected>Select Category</option>
+                            <option value="C1">Snacks</option>
+                            <option value="C2">Drinks</option>
+                            <option value="C3">Electronics</option>
+                            <option value="C4">Personal Care</option>  
+                        </select>
+                    </div>
+                    <div class="col">
+                        <input type="number" class="form-control" id="new-stock" placeholder="Initial Stock" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success">Add Product</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-dark text-white">Products Catalog</div>
+        <div class="card-body">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>SKU</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>{{ product.sku }}</td>
+                        <td>{{ product.name }}</td>
+                        <td>{{ product.category.name }}</td>
+                        <td>
+                            <input type="number" step="0.01" class="form-control" id="price-{{ product.sku }}" value="{{ product.price }}">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control" id="desc-{{ product.sku }}" value="{{ product.desc }}">
+                        </td>
+                        <th>Stock Level</th>
+
+                        <td>
+                            <input type="number" class="form-control" id="stock-{{ product.sku }}" value="{{ inventory.getStockLevel(product.sku) }}">
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-primary mb-1" onclick="updateProduct('{{ product.sku }}')">Save Edit</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteProduct('{{ product.sku }}')">Delete</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="orders-section" style="display: none;">
+    <div class="card">
+        <div class="card-header bg-dark text-white">Orders Ledger</div>
+        <div class="card-body">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer ID</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>{{ order.id }}</td>
+                        <td>
+                            {% if order.customer %}
+                                {{ order.customer.id }}
+                            {% else %}
+                                UNKNOWN
+                            {% endif %}
+                        </td>
+                        <td>${{ order.calculateTotal() }}</td>
+                        <td>
+                            <select class="form-select" id="status-{{ order.id }}">
+                                <option value="PENDING" {% if order.status.name == 'PENDING' %}selected{% endif %}>Pending</option>
+                                <option value="CONFIRMED" {% if order.status.name == 'CONFIRMED' %}selected{% endif %}>Confirmed</option>
+                                <option value="SHIPPED" {% if order.status.name == 'SHIPPED' %}selected{% endif %}>Shipped</option>
+                                <option value="CANCELLED" {% if order.status.name == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+                            </select>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" onclick="updateOrder('{{ order.id }}')">Update Status</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="analytics-section" style="display: none;">
+    <div class="card mb-4">
+        <div class="card-header bg-dark text-white">Sales Report System</div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card text-white bg-primary mb-3">
+                        <div class="card-header">Total Revenue</div>
+                        <div class="card-body">
+                            <h3 class="card-title">RM{{ "%.2f"|format(revenue) }}</h3>
+                            <p class="card-text">Revenue from all completed orders.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-white bg-success mb-3">
+                        <div class="card-header">Total Orders</div>
+                        <div class="card-body">
+                            <h3 class="card-title">{{ total_orders }}</h3>
+                            <p class="card-text">Orders Received</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-white bg-info mb-3">
+                        <div class="card-header">Average Order Value</div>
+                        <div class="card-body">
+                            <h3 class="card-title">RM{{ "%.2f"|format(avg_order_value) }}</h3>
+                            <p class="card-text">Average revenue per order received.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showSection(sectionId) {
+        var prod_section = document.getElementById('products-section');
+        var ord_section = document.getElementById('orders-section');
+        var an_section = document.getElementById('analytics-section');
+        
+        if (sectionId === 'products-section') {
+            prod_section.style.display = 'block';
+            ord_section.style.display = 'none';
+            an_section.style.display = 'none';
+        } else {
+            if (sectionId === 'orders-section') {
+                prod_section.style.display = 'none';
+                ord_section.style.display = 'block';
+                an_section.style.display = 'none';
+            } else {
+                prod_section.style.display = 'none';
+                ord_section.style.display = 'none';
+                an_section.style.display = 'block';
+            }
+        }
+    }
+
+    var add_product_form = document.getElementById('add-product-form');
+    add_product_form.onsubmit = function(event) {
+        event.preventDefault();
+        
+        var selected_category_id = document.getElementById('new-category').value;
+        var selected_category_name = "";
+        
+        if (selected_category_id === "C1") {
+            selected_category_name = "Snacks";
+        } else {
+            if (selected_category_id === "C2") {
+                selected_category_name = "Drinks";
+            } else {
+                if (selected_category_id === "C3") {
+                    selected_category_name = "Electronics";
+                } else {
+                    if (selected_category_id === "C4") {
+                        selected_category_name = "Personal Care";
+                    }
+                }
+            }
+        }
+        
+        var payload = {
+            sku: document.getElementById('new-sku').value,
+            name: document.getElementById('new-name').value,
+            price: parseFloat(document.getElementById('new-price').value),
+            desc: document.getElementById('new-desc').value,
+            category_id: selected_category_id,
+            category_name: selected_category_name,
+            initial_stock: parseInt(document.getElementById('new-stock').value)
+        };
+        
+        fetch('/api/staff/add_product', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            if (data.success) {
+                alert("Product added successfully!");
+                navigateTo('/view/staff');
+            } else {
+                alert("Error adding product.");
+            }
+        });
+    };
+
+    function updateProduct(sku_val) {
+        var price_val = parseFloat(document.getElementById('price-' + sku_val).value);
+        var desc_val = document.getElementById('desc-' + sku_val).value;
+        var stock_val = parseInt(document.getElementById('stock-' + sku_val).value);
+
+        var payload = {
+            sku: sku_val,
+            price: price_val,
+            desc: desc_val,
+            stock: stock_val
+        };
+        
+        fetch('/api/staff/update_product', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            if (data.success) {
+                alert("Product updated!");
+                navigateTo('/view/staff');
+            } else {
+                alert("Update failed.");
+            }
+        });
+    }
+
+    function deleteProduct(sku_val) {
+        var payload = { sku: sku_val };
+        
+        fetch('/api/staff/delete_product', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            if (data.success) {
+                alert("Product deleted!");
+                navigateTo('/view/staff');
+            } else {
+                alert("Delete failed.");
+            }
+        });
+    }
+
+    function updateOrder(order_id_val) {
+        var status_val = document.getElementById('status-' + order_id_val).value;
+        
+        var payload = {
+            order_id: order_id_val,
+            status: status_val
+        };
+        
+        fetch('/api/staff/update_order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            if (data.success) {
+                alert("Order status updated!");
+                navigateTo('/view/staff');
+            } else {
+                alert("Update failed.");
+            }
+        });
+    }
+</script>
