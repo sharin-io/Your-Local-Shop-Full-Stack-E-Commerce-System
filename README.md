@@ -1,30 +1,52 @@
 # Your Local Shop
 
-Your Local Shop is a full-stack online convenience store. Customers can register, browse the catalogue, manage a cart, check out, and view order history. Staff can manage products, update order status, and review stock and sales figures.
+Your Local Shop is a **SWE30003 Software Architectures and Design** project by Group 3 at Swinburne University of Technology. The case study is a Hawthorn convenience store that wants an online presence. The unit goal is to practise the architecture lifecycle: requirements, object-oriented design, UML modelling, detailed design, implementation, and reflection.
 
-This repository contains the Assignment 3 implementation for **SWE30003 Software Architectures and Design** at Swinburne University of Technology, built by Group 3.
+This repository contains the Assignment 3 implementation. The Flask application exists to realise and check the team’s architecture, not as a production e-commerce product.
 
-## Overview
+## Architecture Purpose
 
-The system digitises a local convenience store so customers can shop online and staff can run catalogue, inventory, and order operations from one web app. The implementation is a local Flask application with server-rendered pages, JSON endpoints, and a SQLite database.
+The project follows three assignment stages:
 
-**Roles**
+1. **Requirements specification** — domain tasks, workflows, quality attributes, and validation of the proposed system.
+2. **Object-oriented design** — candidate classes, CRC cards, UML class relationships, design heuristics, design patterns, and UML sequence diagrams for runtime scenarios.
+3. **Detailed design and implementation** — refine the Assignment 2 design, implement it, and critique what the original architecture got right, missed, or left ambiguous.
 
-- **Customer:** register, log in, browse and filter products, add items to a cart, check out, and view past orders, invoices, and tracking numbers.
-- **Staff:** open the staff dashboard, add/update/delete products, change stock levels, update order status, and view revenue, order count, and average order value.
+The implemented system supports customer shopping and staff operations so the design can be demonstrated end to end.
 
-## Features
+## Case Study Scope
 
-### Customer
+The store needs software support for:
+
+- Customer accounts and login
+- Catalogue browsing
+- Shopping cart management
+- Checkout and mocked payment
+- Invoice / receipt records
+- Packaging and shipment records
+- Staff catalogue updates
+- Basic sales reporting
+
+Discounts, loyalty programs, real payment gateways, and courier APIs are outside the current scope.
+
+## Implemented System
+
+The Assignment 3 system is a local Flask web app with customer and staff roles.
+
+**Customer:** register, log in, browse and filter products, manage a cart, check out, and view order history, invoices, and tracking numbers.
+
+**Staff:** manage products and stock, update order status, and view revenue, order count, and average order value.
+
+### Customer features
 
 - Account registration and login
 - Catalogue browsing with category filters: Snacks, Drinks, Personal Care, Electronics
-- Product detail page with live stock count and quantity selection
+- Product detail page with stock count and quantity selection
 - Session-based shopping cart with quantity updates and stock limits
 - Checkout with delivery address and mocked credit card or online banking payment
 - Order history showing items, totals, invoice details, shipment status, and tracking number
 
-### Staff
+### Staff features
 
 - Role-protected dashboard
 - Product catalogue management, including price, description, and stock
@@ -34,7 +56,7 @@ The system digitises a local convenience store so customers can shop online and 
 
 ## Architecture
 
-The application follows a Model-View-Controller layout with a separate domain layer and repository layer.
+The implementation uses Model-View-Controller with a domain layer and a repository layer. This separates presentation, request handling, business objects, and persistence.
 
 ```
 Browser (Jinja2 templates + JavaScript)
@@ -62,12 +84,20 @@ The cart is stored in the Flask session between requests. Domain cart objects ar
 
 ## Design Patterns
 
+These patterns were identified in the object design and then implemented in Assignment 3.
+
 | Pattern | Location | Purpose |
 |---|---|---|
 | Singleton | `domain/catalogue.py` — `Inventory` | Keep one shared inventory instance in memory |
 | Observer | `Inventory` and `LowStockNotifier` in `app.py` | Notify the server console when stock drops below 5 |
 | Strategy | `domain/payment.py` — credit card and online banking gateways | Swap payment processing without changing checkout flow |
 | Factory Method | `domain/shopping.py` — `Order.createInvoice()`, `Order.createShipment()` | Create fulfilment records from the order |
+
+## Design Model
+
+Assignment 2 used responsibility-driven design. Domain responsibilities were grouped around identity, catalogue and inventory, shopping and orders, payment, and fulfilment. Runtime behaviour was verified with UML sequence diagrams for catalogue/cart, checkout, staff catalogue updates, and order fulfilment.
+
+Assignment 3 kept the core domain model, then added the controller, view, and persistence layers that Assignment 2 had deliberately left out of the high-level object design.
 
 ## Data Model
 
@@ -177,15 +207,16 @@ On Windows, `shop_project/run_app.cmd` can initialise the database if needed and
 
 ## Limitations
 
-- The app runs locally. This repository does not include a public live deployment.
+- This is architecture coursework. The app runs locally and is not a public production deployment.
 - Payment is mocked. No real charges are made.
 - Passwords are stored as plaintext for this assignment demonstration.
 - The low-stock alert is written to the server console.
 - Email verification, real logistics APIs, and production authentication are outside the implemented scope.
+- Assignment reports and UML source files are not included in this repository.
 
 ## Team
 
-Group 3, SWE30003:
+Group 3, SWE30003 Software Architectures and Design:
 
 - Akshaay Dev Singh
 - Adnaan Ayaz Shaikh
